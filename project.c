@@ -5,6 +5,51 @@
 /* 10 Points */
 void ALU(unsigned A,unsigned B,char ALUControl,unsigned *ALUresult,char *Zero)
 {
+    switch (ALUControl)
+    {
+        case (0): // Add case
+        {
+            *ALUresult = A + B;
+            break;
+        }
+        case (1): // Subtraction
+        {
+            *ALUresult = A - B;
+            break;
+        }
+        case (2): // slt
+        {
+            *ALUresult = ((int)A < (int)B)? 1:0; // Note that we use integers instead of unsigned.
+            break;
+        }
+        case (3): // sltu
+        {
+            *ALUresult = (A < B)? 1:0; // Unsigned comparison
+            break;
+        }
+        case (4): // AND
+        {
+            *ALUresult = A & B;
+            break;
+        }
+        case (5): // OR
+        {
+            *ALUresult = A | B;
+            break;
+        }
+        case (6): // lui
+        {   
+            *ALUresult = B << 16; // Shifts extended value by 16 only.
+            break;
+        }
+        default: // This should never be reached because ALUOperations should always send a valid control signal.
+        {
+            break;
+        }
+
+    }
+    // Update the zero counter to 1 if our result happens to be 0.
+    *Zero = (*ALUresult == 0)? 1:0; // Else it will the zero counter will be 0.
 
 }
 
@@ -308,7 +353,31 @@ int ALU_operations(unsigned data1,unsigned data2,unsigned extended_value,unsigne
 /* Read / Write Memory */
 /* 10 Points */
 int rw_memory(unsigned ALUresult,unsigned data2,char MemWrite,char MemRead,unsigned *memdata,unsigned *Mem)
-{
+{   
+    // If our ALUResult that we will use for accessing information is not a multiple of 4
+    // We halt because we are not accessing a valid (4 byte) index.    
+    if (ALUresult % 4 != 0) return 1;
+
+
+    // Else as long as one of our memory flags are up, we access memory depending on the case.
+    if (MemWrite == 1 || MemRead == 1)
+    {
+        // Writing case (sw)
+        // Mem[i] = data2;
+        if (MemWrite == 1)
+        {
+            MEM(ALUresult) = data2; // Use the macro to find the correct spot given ALUResult.
+        }
+
+        // Reading case (lw)
+        // *memdata = Mem[i];
+        if (MemRead == 1)
+        {
+            *memdata = MEM(ALUresult); // Use the same macro as above.
+        }
+    }
+
+    return 0; // Success.
 
 }
 
