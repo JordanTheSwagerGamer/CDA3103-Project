@@ -161,7 +161,7 @@ int instruction_decode(unsigned op, struct_controls *controls)
             controls->Jump = 0;
             controls->Branch = 0;
             controls->MemRead = 1;
-            controls->ALUOp = 0; // Unsure...
+            controls->ALUOp = 0; // // Don't care cuz no ALU operations needed.
             controls->MemWrite = 0;
             controls->MemtoReg = 1;
             controls->ALUSrc = 1;
@@ -175,7 +175,7 @@ int instruction_decode(unsigned op, struct_controls *controls)
             controls->Jump = 0;
             controls->Branch = 0;
             controls->MemRead = 0;
-            controls->ALUOp = 0; // Unsure...
+            controls->ALUOp = 0; // Don't care cuz no ALU operations needed.
             controls->MemWrite = 1;
             controls->MemtoReg = 2;
             controls->ALUSrc = 1;
@@ -235,7 +235,74 @@ void sign_extend(unsigned offset,unsigned *extended_value)
 /* 10 Points */
 int ALU_operations(unsigned data1,unsigned data2,unsigned extended_value,unsigned funct,char ALUOp,char ALUSrc,unsigned *ALUresult,char *Zero)
 {
+    char ALU_Ctrl;
+    unsigned secondOperand;
 
+    // Case 1: (ALUOp is a specified value that is not equal to 7)
+    if (ALUOp >= 0 && ALUOp < 7)
+    {
+        ALU_Ctrl = ALUOp; // We simply copy because it is a valid opcode.
+
+        // Then we decide what we are sending as our second operand.
+        // It could be data2 or extended_value. Based on what the ALUSrc says.
+        // If ALUSrc == 1, we need extended_value.
+        // Else if ALUSrc == 0, we need data2
+
+        secondOperand = (ALUSrc == 1)? extended_value : data2;
+    }
+
+    // Case 2 : (ALUOP is 7 and we must look at the funct code, AKA an R-type case)
+    if (ALUOP == 7)
+    {
+        secondOperand = data2; // Given, because for all R-type instructions ALUSrc is equal to 0
+
+        switch (funct)
+        {
+            case (32): // Add function code (100 000)
+            {
+                ALU_Ctrl = 0; // Send the add command (000)
+                break;
+            }
+            case (34): // Subtract function code (100 010)
+            {
+                ALU_Ctrl = 1; // Send the subtract command (001)
+                break;
+            }
+            case (36): // AND function code (100 100)
+            {
+                ALU_Ctrl = 4; // Send the AND command (100)
+                break;
+            }
+            case (37): // OR function code (100 101)
+            {
+                ALU_Ctrl = 5; // Send the OR command (101)
+                break;
+            }
+            case (42): // slt function code (101 010) 
+            {
+                ALU_Ctrl = 2; // Send the slt command (010)
+                break;                
+            }
+            case (43): // sltu function code (100 011)
+            {
+                ALU_Ctrl = 3; // Send the sltu command (011)
+                break;
+            }
+            default: // Any other function code is invalid
+            {
+                return 1; // Thus, return a halt condition.
+            }
+
+        }
+    }
+    else // For any cases with illegal Opcodes.
+    {
+        return 1;  // Halt too.
+    }
+
+    // Otherwise we proceed and call ALU function using our updated conditions
+    ALU(data1,secondOperand,ALU_Ctrl,ALUresult,Zero);
+    return 0;
 }
 
 /* Read / Write Memory */
