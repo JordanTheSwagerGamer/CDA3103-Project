@@ -1,7 +1,12 @@
 # CDA3103-Project
 
 ### Progress
-**5/10 functions complete**
+**8/10 functions complete**
 
+TODO
+
+[] write_register
+
+[] pc_update
 
 --------------
