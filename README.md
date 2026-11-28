@@ -4,7 +4,9 @@
 **8/10 functions complete**
 
 TODO
+
 [] write_register
+
 [] pc_update
 
 --------------
