@@ -269,7 +269,8 @@ void sign_extend(unsigned offset,unsigned *extended_value)
         *extended_value = offset | (0xFFFF0000); // Perform a bitwise OR to force the upper 16 bits (0xFFFF0000) to be 1's 
         // This helps retain the original value but just extends it to be 32 bits long. 
 
-    }else // Else we just leave the upper bits as they are (AKA) as 0's
+    }
+    else // Else we just leave the upper bits as they are (AKA) as 0's
     {
         *extended_value = offset & (0x0000FFFF); // Forces upper bits to be 0 with a binary op AND.
     }
