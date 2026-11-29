@@ -297,47 +297,38 @@ int ALU_operations(unsigned data1,unsigned data2,unsigned extended_value,unsigne
     }
 
     // Case 2 : (ALUOP is 7 and we must look at the funct code, AKA an R-type case)
-    if (ALUOP == 7)
+    else if(ALUOp == 7)
     {
         secondOperand = data2; // Given, because for all R-type instructions ALUSrc is equal to 0
 
         switch (funct)
         {
             case (32): // Add function code (100 000)
-            {
                 ALU_Ctrl = 0; // Send the add command (000)
                 break;
-            }
+            
             case (34): // Subtract function code (100 010)
-            {
                 ALU_Ctrl = 1; // Send the subtract command (001)
                 break;
-            }
+            
             case (36): // AND function code (100 100)
-            {
                 ALU_Ctrl = 4; // Send the AND command (100)
                 break;
-            }
+    
             case (37): // OR function code (100 101)
-            {
                 ALU_Ctrl = 5; // Send the OR command (101)
                 break;
-            }
+
             case (42): // slt function code (101 010) 
-            {
                 ALU_Ctrl = 2; // Send the slt command (010)
                 break;                
-            }
+            
             case (43): // sltu function code (100 011)
-            {
                 ALU_Ctrl = 3; // Send the sltu command (011)
                 break;
-            }
+            
             default: // Any other function code is invalid
-            {
                 return 1; // Thus, return a halt condition.
-            }
-
         }
     }
     else // For any cases with illegal Opcodes.
@@ -346,35 +337,31 @@ int ALU_operations(unsigned data1,unsigned data2,unsigned extended_value,unsigne
     }
 
     // Otherwise we proceed and call ALU function using our updated conditions
-    ALU(data1,secondOperand,ALU_Ctrl,ALUresult,Zero);
+    ALU(data1, secondOperand, ALU_Ctrl, ALUresult, Zero);
     return 0;
 }
 
 /* Read / Write Memory */
 /* 10 Points */
-int rw_memory(unsigned ALUresult,unsigned data2,char MemWrite,char MemRead,unsigned *memdata,unsigned *Mem)
+int rw_memory(unsigned ALUresult, unsigned data2, char MemWrite, char MemRead, unsigned *memdata, unsigned *Mem)
 {   
     // If our ALUResult that we will use for accessing information is not a multiple of 4
     // We halt because we are not accessing a valid (4 byte) index.    
-    if (ALUresult % 4 != 0) return 1;
+    if ( (MemWrite == 1 || MemRead == 1) && ALUresult % 4 != 0)
+        return 1;
 
-
-    // Else as long as one of our memory flags are up, we access memory depending on the case.
-    if (MemWrite == 1 || MemRead == 1)
-    {
         // Writing case (sw)
         // Mem[i] = data2;
-        if (MemWrite == 1)
-        {
-            MEM(ALUresult) = data2; // Use the macro to find the correct spot given ALUResult.
-        }
+    if (MemWrite == 1)
+    {
+        MEM(ALUresult) = data2; // Use the macro to find the correct spot given ALUResult.
+    }
 
-        // Reading case (lw)
-        // *memdata = Mem[i];
-        if (MemRead == 1)
-        {
-            *memdata = MEM(ALUresult); // Use the same macro as above.
-        }
+    // Reading case (lw)
+    // *memdata = Mem[i];
+    if (MemRead == 1)
+    {
+        *memdata = MEM(ALUresult); // Use the same macro as above.
     }
 
     return 0; // Success.
@@ -386,13 +373,29 @@ int rw_memory(unsigned ALUresult,unsigned data2,char MemWrite,char MemRead,unsig
 /* 10 Points */
 void write_register(unsigned r2,unsigned r3,unsigned memdata,unsigned ALUresult,char RegWrite,char RegDst,char MemtoReg,unsigned *Reg)
 {
+    unsigned targetRegister = (regDst == 1)? r3 : r2;
 
+    // Case 1. lw
+    // Both regWrite and MemtoReg are on
+    if(regWrite == 1 && MemtoReg == 1)
+        Reg[targetRegister] = memdata;
+    
+    // Case 2.
+    // Any other cases, r-types, or immediates (like addi)
+    else if(regWrite == 1 && MemtoReg == 0)
+        Reg[targetRegister] = ALUresult;
 }
 
 /* PC update */
 /* 10 Points */
 void PC_update(unsigned jsec,unsigned extended_value,char Branch,char Jump,char Zero,unsigned *PC)
 {
-
+    *PC = *PC + 4;
+    
+    if (Branch == 1 && Zero == 1)
+        *PC = *PC + (extended_value << 2);
+    
+    if (Jump == 1)
+        *PC = (*PC & 0xF0000000) | (jsec << 2);
 }
 
