@@ -300,9 +300,7 @@ int ALU_operations(unsigned data1,unsigned data2,unsigned extended_value,unsigne
 
         secondOperand = (ALUSrc == 1)? extended_value : data2;
     }
-
-    // Case 2 : (ALUOP is 7 and we must look at the funct code, AKA an R-type case)
-    if (ALUOp == 7)
+    else if (ALUOp == 7) // Case 2 : (ALUOP is 7 and we must look at the funct code, AKA an R-type case)
     {
         secondOperand = data2; // Given, because for all R-type instructions ALUSrc is equal to 0
 
@@ -360,14 +358,16 @@ int ALU_operations(unsigned data1,unsigned data2,unsigned extended_value,unsigne
 /* 10 Points */
 int rw_memory(unsigned ALUresult,unsigned data2,char MemWrite,char MemRead,unsigned *memdata,unsigned *Mem)
 {   
-    // If our ALUResult that we will use for accessing information is not a multiple of 4
-    // We halt because we are not accessing a valid (4 byte) index.    
-    if (ALUresult % 4 != 0) return 1;
 
 
     // Else as long as one of our memory flags are up, we access memory depending on the case.
     if (MemWrite == 1 || MemRead == 1)
     {
+        // If our ALUResult that we will use for accessing information is not a multiple of 4
+        // We halt because we are not accessing a valid (4 byte) index.    
+        
+        if (ALUresult % 4 != 0) return 1; // Must be inside so it only checks for mem write or read cases!!
+        
         // Writing case (sw)
         // Mem[i] = data2;
         if (MemWrite == 1)
