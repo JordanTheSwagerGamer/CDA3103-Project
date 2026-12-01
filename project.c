@@ -61,7 +61,11 @@ int instruction_fetch(unsigned PC,unsigned *Mem,unsigned *instruction)
     // 2. Return 1 if a halt condition occurs; otherwise, return 0.
 
     // Halt condition: Address must be a multiple of 4 per the rules of MIPS. (32 bits AKA 4 bytes)
-   if (PC % 4 != 0) return 1;
+   if (PC % 4 != 0) 
+   {    
+       printf("Halted at instruction fetch\n");
+       return 1;
+   }
 
    // Else we need to grab the starting point of the PC address to make sure we are copying the right thing.
    // Each Mem[i] holds 4 bytes, thus to make sure we obtain the full package we divide by 4.
@@ -230,6 +234,7 @@ int instruction_decode(unsigned op, struct_controls *controls)
         }
         default:
         {
+            printf("Halted at instruction decode"\n);
             return 1; // Fail
         }
 
@@ -342,6 +347,7 @@ int ALU_operations(unsigned data1,unsigned data2,unsigned extended_value,unsigne
     }
     else // For any cases with illegal Opcodes.
     {
+        printf("Halted at ALU operations"\n);
         return 1;  // Halt too.
     }
 
