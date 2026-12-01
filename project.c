@@ -234,7 +234,7 @@ int instruction_decode(unsigned op, struct_controls *controls)
         }
         default:
         {
-            printf("Halted at instruction decode"\n);
+            printf("Halted at instruction decode\n");
             return 1; // Fail
         }
 
@@ -347,7 +347,7 @@ int ALU_operations(unsigned data1,unsigned data2,unsigned extended_value,unsigne
     }
     else // For any cases with illegal Opcodes.
     {
-        printf("Halted at ALU operations"\n);
+        printf("Halted at ALU operations\n");
         return 1;  // Halt too.
     }
 
