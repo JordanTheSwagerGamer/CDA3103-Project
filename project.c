@@ -297,7 +297,7 @@ int ALU_operations(unsigned data1,unsigned data2,unsigned extended_value,unsigne
     }
 
     // Case 2 : (ALUOP is 7 and we must look at the funct code, AKA an R-type case)
-    if (ALUOP == 7)
+    if (ALUOp == 7)
     {
         secondOperand = data2; // Given, because for all R-type instructions ALUSrc is equal to 0
 
@@ -386,16 +386,16 @@ int rw_memory(unsigned ALUresult,unsigned data2,char MemWrite,char MemRead,unsig
 /* 10 Points */
 void write_register(unsigned r2,unsigned r3,unsigned memdata,unsigned ALUresult,char RegWrite,char RegDst,char MemtoReg,unsigned *Reg)
 {
-     unsigned targetRegister = (regDst == 1)? r3 : r2;
+     unsigned targetRegister = (RegDst == 1)? r3 : r2;
 
     // Case 1. lw
     // Both regWrite and MemtoReg are on
-    if(regWrite == 1 && MemtoReg == 1)
+    if(RegWrite == 1 && MemtoReg == 1)
         Reg[targetRegister] = memdata;
     
     // Case 2.
     // Any other cases, r-types, or immediates (like addi)
-    else if(regWrite == 1 && MemtoReg == 0)
+    else if(RegWrite == 1 && MemtoReg == 0)
         Reg[targetRegister] = ALUresult;
   
 }
