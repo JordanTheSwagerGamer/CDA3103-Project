@@ -61,7 +61,10 @@ int instruction_fetch(unsigned PC,unsigned *Mem,unsigned *instruction)
     // 2. Return 1 if a halt condition occurs; otherwise, return 0.
 
     // Halt condition: Address must be a multiple of 4 per the rules of MIPS. (32 bits AKA 4 bytes)
-   if (PC % 4 != 0) return 1;
+   if (PC % 4 != 0) 
+   {    
+       return 1;
+   }
 
    // Else we need to grab the starting point of the PC address to make sure we are copying the right thing.
    // Each Mem[i] holds 4 bytes, thus to make sure we obtain the full package we divide by 4.
@@ -269,8 +272,7 @@ void sign_extend(unsigned offset,unsigned *extended_value)
         *extended_value = offset | (0xFFFF0000); // Perform a bitwise OR to force the upper 16 bits (0xFFFF0000) to be 1's 
         // This helps retain the original value but just extends it to be 32 bits long. 
 
-    }
-    else // Else we just leave the upper bits as they are (AKA) as 0's
+    }else // Else we just leave the upper bits as they are (AKA) as 0's
     {
         *extended_value = offset & (0x0000FFFF); // Forces upper bits to be 0 with a binary op AND.
     }
@@ -296,40 +298,47 @@ int ALU_operations(unsigned data1,unsigned data2,unsigned extended_value,unsigne
 
         secondOperand = (ALUSrc == 1)? extended_value : data2;
     }
-
-    // Case 2 : (ALUOP is 7 and we must look at the funct code, AKA an R-type case)
-    else if(ALUOp == 7)
+    else if (ALUOp == 7) // Case 2 : (ALUOP is 7 and we must look at the funct code, AKA an R-type case)
     {
         secondOperand = data2; // Given, because for all R-type instructions ALUSrc is equal to 0
 
         switch (funct)
         {
             case (32): // Add function code (100 000)
+            {
                 ALU_Ctrl = 0; // Send the add command (000)
                 break;
-            
+            }
             case (34): // Subtract function code (100 010)
+            {
                 ALU_Ctrl = 1; // Send the subtract command (001)
                 break;
-            
+            }
             case (36): // AND function code (100 100)
+            {
                 ALU_Ctrl = 4; // Send the AND command (100)
                 break;
-    
+            }
             case (37): // OR function code (100 101)
+            {
                 ALU_Ctrl = 5; // Send the OR command (101)
                 break;
-
+            }
             case (42): // slt function code (101 010) 
+            {
                 ALU_Ctrl = 2; // Send the slt command (010)
                 break;                
-            
+            }
             case (43): // sltu function code (100 011)
+            {
                 ALU_Ctrl = 3; // Send the sltu command (011)
                 break;
-            
+            }
             default: // Any other function code is invalid
+            {
                 return 1; // Thus, return a halt condition.
+            }
+
         }
     }
     else // For any cases with illegal Opcodes.
@@ -338,13 +347,13 @@ int ALU_operations(unsigned data1,unsigned data2,unsigned extended_value,unsigne
     }
 
     // Otherwise we proceed and call ALU function using our updated conditions
-    ALU(data1, secondOperand, ALU_Ctrl, ALUresult, Zero);
+    ALU(data1,secondOperand,ALU_Ctrl,ALUresult,Zero);
     return 0;
 }
 
 /* Read / Write Memory */
 /* 10 Points */
-int rw_memory(unsigned ALUresult, unsigned data2, char MemWrite, char MemRead, unsigned *memdata, unsigned *Mem)
+int rw_memory(unsigned ALUresult,unsigned data2,char MemWrite,char MemRead,unsigned *memdata,unsigned *Mem)
 {   
     // If our ALUResult that we will use for accessing information is not a multiple of 4
     // We halt because we are not accessing a valid (4 byte) index.    
@@ -374,24 +383,25 @@ int rw_memory(unsigned ALUresult, unsigned data2, char MemWrite, char MemRead, u
 /* 10 Points */
 void write_register(unsigned r2,unsigned r3,unsigned memdata,unsigned ALUresult,char RegWrite,char RegDst,char MemtoReg,unsigned *Reg)
 {
-    unsigned targetRegister = (regDst == 1)? r3 : r2;
+     unsigned targetRegister = (RegDst == 1)? r3 : r2;
 
     // Case 1. lw
     // Both regWrite and MemtoReg are on
-    if(regWrite == 1 && MemtoReg == 1)
+    if(RegWrite == 1 && MemtoReg == 1)
         Reg[targetRegister] = memdata;
     
     // Case 2.
     // Any other cases, r-types, or immediates (like addi)
-    else if(regWrite == 1 && MemtoReg == 0)
+    else if(RegWrite == 1 && MemtoReg == 0)
         Reg[targetRegister] = ALUresult;
+  
 }
 
 /* PC update */
 /* 10 Points */
 void PC_update(unsigned jsec,unsigned extended_value,char Branch,char Jump,char Zero,unsigned *PC)
 {
-    *PC = *PC + 4;
+      *PC = *PC + 4;
     
     if (Branch == 1 && Zero == 1)
         *PC = *PC + (extended_value << 2);
@@ -399,4 +409,3 @@ void PC_update(unsigned jsec,unsigned extended_value,char Branch,char Jump,char 
     if (Jump == 1)
         *PC = (*PC & 0xF0000000) | (jsec << 2);
 }
-
